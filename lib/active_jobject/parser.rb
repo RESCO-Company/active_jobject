@@ -8,15 +8,10 @@ module ActiveJobject
       raise InvalidInstance, "Class #{klass&.name || klass} is not an instance." if klass.is_a?(Class)
 
       attributes.each do |attribute, value|
-        return_value = if value.is_a?(Array)
-          parse_array(klass, attribute, value)
-        elsif value.is_a?(Hash)
-          parse_hash(klass, attribute, value)
-        else
-          value
-        end
+        result = parse_method(klass, attribute, value)
+        class_method_value = result.nil? ? value : result
 
-        define_singleton_methods(klass, attribute, return_value)
+        define_singleton_methods(klass, attribute, class_method_value)
       end
 
       klass
@@ -64,6 +59,23 @@ module ActiveJobject
       else
         base_klass.const_set(name, klass)
       end
+    end
+
+    def parse_method(klass, attribute, value)
+      return nil if ignored_keys.include?(attribute)
+
+      case value
+      when Array
+        return parse_array(klass, attribute, value)
+      when Hash
+        return parse_hash(klass, attribute, value)
+      end
+
+      nil
+    end
+
+    def ignored_keys
+      self.class.ignored_keys || []
     end
   end
 end

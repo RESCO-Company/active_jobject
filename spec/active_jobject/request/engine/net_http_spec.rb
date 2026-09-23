@@ -12,12 +12,12 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
           described_klass = klass
 
           Class.new(ActiveJobject::Base) do
-            self.site = 'http://testing-test-tester.test/api/v1/users'
+            self.site = 'http://testing-test-tester.test'
             self.engine = described_klass
+
+            def self.get = super(endpoint: '/api/v1/users')
           end
         end
-
-        let(:dummy_instance) { dummy_klass.new }
 
         before do
           stub_request(:get, 'http://testing-test-tester.test/api/v1/users')
@@ -25,9 +25,7 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
 
         it 'parses the result and returns the class' do
-          result = dummy_instance.get
-
-          expect(result).to eq(dummy_instance)
+          result = dummy_klass.get
 
           expect(result.id).to eq(1)
           expect(result.id.class).to be(Integer)
@@ -48,14 +46,14 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
           described_klass = klass
 
           Class.new(ActiveJobject::Base) do
-            self.site = 'http://testing-test-tester.test/api/v1/users'
+            self.site = 'http://testing-test-tester.test'
             self.engine = described_klass
 
             self.default_headers = { 'Authorization' => 'Bearer TEST_TOKEN' }
+
+            def self.get = super(endpoint: '/api/v1/users')
           end
         end
-
-        let(:dummy_instance) { dummy_klass.new }
 
         before do
           stub_request(:get, 'http://testing-test-tester.test/api/v1/users')
@@ -64,9 +62,7 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
 
         it 'parses the result and returns the class' do
-          result = dummy_instance.get
-
-          expect(result).to eq(dummy_instance)
+          result = dummy_klass.get
 
           expect(result.id).to eq(1)
           expect(result.id.class).to be(Integer)
@@ -88,12 +84,14 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         described_klass = klass
 
         Class.new(ActiveJobject::Base) do
-          self.site = 'http://testing-test-tester.test/api/v1/users'
+          self.site = 'http://testing-test-tester.test'
           self.engine = described_klass
+
+          self.default_headers = { 'Authorization' => 'Bearer TEST_TOKEN' }
+
+          def self.get = super(endpoint: '/api/v1/users')
         end
       end
-
-      let(:dummy_instance) { dummy_klass.new }
 
       context 'status 401' do
         before do
@@ -102,7 +100,7 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
 
         it 'raises ActiveJobject::Request::Unauthorized' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::Unauthorized)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::Unauthorized)
         end
       end
 
@@ -113,7 +111,7 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
 
         it 'raises ActiveJobject::Request::Forbidden' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::Forbidden)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::Forbidden)
         end
       end
 
@@ -124,7 +122,7 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
 
         it 'raises ActiveJobject::Request::NotFound' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::NotFound)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::NotFound)
         end
       end
 
@@ -135,7 +133,7 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
 
         it 'raises ActiveJobject::Request::ServerError' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::ServerError)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::ServerError)
         end
       end
 
@@ -146,7 +144,7 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
 
         it 'raises ActiveJobject::Request::Error' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::Error)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::Error)
         end
       end
     end
@@ -159,12 +157,12 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
           described_klass = klass
 
           Class.new(ActiveJobject::Base) do
-            self.site = 'http://utest.hello/api/v1/users'
+            self.site = 'http://utest.hello'
             self.engine = described_klass
+
+            def self.post(body:) = super(endpoint: '/api/v1/users', body:)
           end
         end
-
-        let(:dummy_instance) { dummy_klass.new }
 
         let(:body) { { name: 'Alpha Wolf', location: 'Unknown', age: 0 } }
 
@@ -175,9 +173,7 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
 
         it 'parses the result and returns the class' do
-          result = dummy_instance.post(body:)
-
-          expect(result).to be(dummy_instance)
+          result = dummy_klass.post(body:)
 
           expect(result.id).to eq(2)
           expect(result.id.class).to be(Integer)
@@ -196,19 +192,19 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
       end
 
-      context 'without default headers' do
+      context 'with default headers' do
         let(:dummy_klass) do
           described_klass = klass
 
           Class.new(ActiveJobject::Base) do
-            self.site = 'http://utest.hello/api/v1/users'
+            self.site = 'http://utest.hello'
             self.engine = described_klass
 
             self.default_headers = { 'Authorization' => 'Bearer TEST_TOKEN' }
+
+            def self.post(body:) = super(endpoint: '/api/v1/users', body:)
           end
         end
-
-        let(:dummy_instance) { dummy_klass.new }
 
         let(:body) { { name: 'Alpha Wolf', location: 'Unknown', age: 0 } }
 
@@ -219,9 +215,7 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         end
 
         it 'parses the result and returns the class' do
-          result = dummy_instance.post(body:)
-
-          expect(result).to be(dummy_instance)
+          result = dummy_klass.post(body:)
 
           expect(result.id).to eq(2)
           expect(result.id.class).to be(Integer)
@@ -246,67 +240,72 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
         described_klass = klass
 
         Class.new(ActiveJobject::Base) do
-          self.site = 'http://utest.hello/api/v1/users'
+          self.site = 'http://utest.hello'
           self.engine = described_klass
+
+          def self.post(body:) = super(endpoint: '/api/v1/users', body:)
         end
       end
-
-      let(:dummy_instance) { dummy_klass.new }
 
       let(:body) { { name: 'Alpha Wolf', location: 'Unknown', age: 0 } }
 
       context 'status 401' do
         before do
-          stub_request(:get, 'http://utest.hello/api/v1/users')
+          stub_request(:post, 'http://utest.hello/api/v1/users')
+            .with(body: JSON.generate(body))
             .to_return(status: 401, body: nil)
         end
 
         it 'raises ActiveJobject::Request::Unauthorized' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::Unauthorized)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::Unauthorized)
         end
       end
 
       context 'status 403' do
         before do
-          stub_request(:get, 'http://utest.hello/api/v1/users')
+          stub_request(:post, 'http://utest.hello/api/v1/users')
+            .with(body: JSON.generate(body))
             .to_return(status: 403, body: nil)
         end
 
         it 'raises ActiveJobject::Request::Forbidden' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::Forbidden)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::Forbidden)
         end
       end
 
       context 'status 404' do
         before do
-          stub_request(:get, 'http://utest.hello/api/v1/users')
+          stub_request(:post, 'http://utest.hello/api/v1/users')
+            .with(body: JSON.generate(body))
             .to_return(status: 404, body: nil)
         end
 
         it 'raises ActiveJobject::Request::NotFound' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::NotFound)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::NotFound)
         end
       end
 
       context 'status 500' do
         before do
-          stub_request(:get, 'http://utest.hello/api/v1/users')
+          stub_request(:post, 'http://utest.hello/api/v1/users')
+            .with(body: JSON.generate(body))
             .to_return(status: 500, body: nil)
         end
 
         it 'raises ActiveJobject::Request::ServerError' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::ServerError)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::ServerError)
         end
       end
 
       context 'status 42069 (non-standard)' do
         before do
-          stub_request(:get, 'http://utest.hello/api/v1/users')
+          stub_request(:post, 'http://utest.hello/api/v1/users')
+            .with(body: JSON.generate(body))
             .to_return(status: 42_069, body: nil)
         end
 
         it 'raises ActiveJobject::Request::Error' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::Error)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::Error)
         end
       end
     end

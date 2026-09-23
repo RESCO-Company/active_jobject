@@ -12,12 +12,12 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
           described_klass = klass
 
           Class.new(ActiveJobject::Base) do
-            self.site = 'http://testing-test-tester.test/api/v1/users'
+            self.site = 'http://testing-test-tester.test'
             self.engine = described_klass
+
+            def self.get = super(endpoint: '/api/v1/users')
           end
         end
-
-        let(:dummy_instance) { dummy_klass.new }
 
         let(:response_body) { JSON.generate({ id: 1, name: 'John Ruby', clients: [{ id: 1, name: 'Alpha' }, { id: 2, name: 'Beta' }, { id: 3, name: 'Sigma' }] }) }
 
@@ -38,9 +38,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
             .with('/api/v1/users', params: {}, headers: {})
             .and_return(response_double)
 
-          result = dummy_instance.get
-
-          expect(result).to eq(dummy_instance)
+          result = dummy_klass.get
 
           expect(result.id).to eq(1)
           expect(result.id.class).to be(Integer)
@@ -61,14 +59,14 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
           described_klass = klass
 
           Class.new(ActiveJobject::Base) do
-            self.site = 'http://testing-test-tester.test/api/v1/users'
+            self.site = 'http://testing-test-tester.test'
             self.engine = described_klass
 
             self.default_headers = { 'Authorization' => 'Bearer TEST_TOKEN' }
+
+            def self.get = super(endpoint: '/api/v1/users')
           end
         end
-
-        let(:dummy_instance) { dummy_klass.new }
 
         let(:response_body) { JSON.generate({ id: 1, name: 'John Ruby', clients: [{ id: 1, name: 'Alpha' }, { id: 2, name: 'Beta' }, { id: 3, name: 'Sigma' }] }) }
 
@@ -89,9 +87,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
             .with('/api/v1/users', params: {}, headers: { 'Authorization' => 'Bearer TEST_TOKEN' })
             .and_return(response_double)
 
-          result = dummy_instance.get
-
-          expect(result).to eq(dummy_instance)
+          result = dummy_klass.get
 
           expect(result.id).to eq(1)
           expect(result.id.class).to be(Integer)
@@ -113,12 +109,12 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         described_klass = klass
 
         Class.new(ActiveJobject::Base) do
-          self.site = 'http://testing-test-tester.test/api/v1/users'
+          self.site = 'http://testing-test-tester.test'
           self.engine = described_klass
+
+          def self.get = super(endpoint: '/api/v1/users')
         end
       end
-
-      let(:dummy_instance) { dummy_klass.new }
 
       let(:access_token_double) do
         instance_double(OAuth2::AccessToken)
@@ -137,7 +133,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::Unauthorized' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::Unauthorized)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::Unauthorized)
         end
       end
 
@@ -149,7 +145,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::Forbidden' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::Forbidden)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::Forbidden)
         end
       end
 
@@ -161,7 +157,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::NotFound' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::NotFound)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::NotFound)
         end
       end
 
@@ -173,7 +169,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::ServerError' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::ServerError)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::ServerError)
         end
       end
 
@@ -185,7 +181,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::Error' do
-          expect { dummy_instance.get }.to raise_error(ActiveJobject::Request::Error)
+          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::Error)
         end
       end
     end
@@ -198,12 +194,12 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
           described_klass = klass
 
           Class.new(ActiveJobject::Base) do
-            self.site = 'http://utest.hello/api/v1/users'
+            self.site = 'http://utest.hello'
             self.engine = described_klass
+
+            def self.post(body:) = super(endpoint: '/api/v1/users', body:)
           end
         end
-
-        let(:dummy_instance) { dummy_klass.new }
 
         let(:body) { { name: 'Alpha Wolf', location: 'Unknown', age: 0 } }
 
@@ -226,9 +222,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
             .with('/api/v1/users', body:, params: {}, headers: {})
             .and_return(response_double)
 
-          result = dummy_instance.post(body:)
-
-          expect(result).to be(dummy_instance)
+          result = dummy_klass.post(body:)
 
           expect(result.id).to eq(2)
           expect(result.id.class).to be(Integer)
@@ -252,14 +246,14 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
           described_klass = klass
 
           Class.new(ActiveJobject::Base) do
-            self.site = 'http://utest.hello/api/v1/users'
+            self.site = 'http://utest.hello'
             self.engine = described_klass
 
             self.default_headers = { 'Authorization' => 'Bearer TEST_TOKEN' }
+
+            def self.post(body:) = super(endpoint: '/api/v1/users', body:)
           end
         end
-
-        let(:dummy_instance) { dummy_klass.new }
 
         let(:body) { { name: 'Alpha Wolf', location: 'Unknown', age: 0 } }
 
@@ -282,9 +276,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
             .with('/api/v1/users', body:, params: {}, headers: { 'Authorization' => 'Bearer TEST_TOKEN' })
             .and_return(response_double)
 
-          result = dummy_instance.post(body:)
-
-          expect(result).to be(dummy_instance)
+          result = dummy_klass.post(body:)
 
           expect(result.id).to eq(2)
           expect(result.id.class).to be(Integer)
@@ -309,12 +301,14 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         described_klass = klass
 
         Class.new(ActiveJobject::Base) do
-          self.site = 'http://utest.hello/api/v1/users'
+          self.site = 'http://utest.hello'
           self.engine = described_klass
+
+          def self.post(body:) = super(endpoint: '/api/v1/users', body:)
         end
       end
 
-      let(:dummy_instance) { dummy_klass.new }
+      let(:body) { { name: 'Alpha Wolf', location: 'Unknown', age: 0 } }
 
       let(:access_token_double) do
         instance_double(OAuth2::AccessToken)
@@ -333,7 +327,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::Unauthorized' do
-          expect { dummy_instance.post }.to raise_error(ActiveJobject::Request::Unauthorized)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::Unauthorized)
         end
       end
 
@@ -345,7 +339,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::Forbidden' do
-          expect { dummy_instance.post }.to raise_error(ActiveJobject::Request::Forbidden)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::Forbidden)
         end
       end
 
@@ -357,7 +351,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::NotFound' do
-          expect { dummy_instance.post }.to raise_error(ActiveJobject::Request::NotFound)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::NotFound)
         end
       end
 
@@ -369,7 +363,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::ServerError' do
-          expect { dummy_instance.post }.to raise_error(ActiveJobject::Request::ServerError)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::ServerError)
         end
       end
 
@@ -381,7 +375,7 @@ RSpec.describe ActiveJobject::Request::Engine::OAuth2 do
         let(:oauth_error) { OAuth2::Error.new(response_double) }
 
         it 'raises ActiveJobject::Request::Error' do
-          expect { dummy_instance.post }.to raise_error(ActiveJobject::Request::Error)
+          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::Error)
         end
       end
     end

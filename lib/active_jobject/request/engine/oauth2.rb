@@ -96,8 +96,9 @@ module ActiveJobject
           end
 
           def deconstruct_uri(uri)
-            host_with_scheme = [80, 443].include?(uri.port) ? "#{uri.scheme}://#{uri.host}/" : "#{uri.scheme}://#{uri.host}:#{uri.port}/"
-            path = uri.path
+            default_port = (uri.scheme == 'https' && uri.port == 443) || (uri.scheme == 'http' && uri.port == 80)
+            host_with_scheme = default_port ? "#{uri.scheme}://#{uri.host}/" : "#{uri.scheme}://#{uri.host}:#{uri.port}/"
+            path = uri.query.nil? ? uri.path : "#{uri.path}?#{uri.query}"
 
             [host_with_scheme, path]
           end
