@@ -3,7 +3,7 @@
 module ActiveJobject
   module Request
     class Error < ActiveJobject::Error
-      AVAILABLE_CLASSES = {}.freeze
+      AVAILABLE_CLASSES = {} # rubocop:disable Style/MutableConstant
 
       class << self
         def for_status(code)
