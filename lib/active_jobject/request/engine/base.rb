@@ -26,18 +26,7 @@ module ActiveJobject
           end
 
           def error_class(status)
-            case status
-            when 401
-              ActiveJobject::Request::Unauthorized
-            when 403
-              ActiveJobject::Request::Forbidden
-            when 404
-              ActiveJobject::Request::NotFound
-            when 500
-              ActiveJobject::Request::ServerError
-            else
-              ActiveJobject::Request::Error
-            end
+            ActiveJobject::Request::Error.for_status(status)
           end
 
           def authorization_strategy

@@ -16,11 +16,7 @@ module ActiveJobject
           #
           # @see OAuth2::Client#request
           def get(site:, headers: {}, params: {})
-            host, path = deconstruct_uri(site)
-
-            authorization_strategy.call(site: host).get(path, params:, headers:)
-          rescue ::OAuth2::Error => e
-            raise handle_error(e, caller)
+            request(:get, site, headers:, params:)
           end
 
           # Make a HTTP POST request.
@@ -31,11 +27,7 @@ module ActiveJobject
           #
           # @see OAuth2::Client#request
           def post(site:, headers: {}, params: {}, body: nil)
-            host, path = deconstruct_uri(site)
-
-            authorization_strategy.call(site: host).post(path, params:, headers:, body:)
-          rescue ::OAuth2::Error => e
-            raise handle_error(e, caller)
+            request(:post, site, headers:, params:, body:)
           end
 
           # Make a HTTP PUT request.
@@ -46,11 +38,7 @@ module ActiveJobject
           #
           # @see OAuth2::Client#request
           def put(site:, headers: {}, params: {}, body: nil)
-            host, path = deconstruct_uri(site)
-
-            authorization_strategy.call(site: host).put(path, params:, headers:, body:)
-          rescue ::OAuth2::Error => e
-            raise handle_error(e, caller)
+            request(:put, site, headers:, params:, body:)
           end
 
           # Make a HTTP PATCH request.
@@ -61,11 +49,7 @@ module ActiveJobject
           #
           # @see OAuth2::Client#request
           def patch(site:, headers: {}, params: {}, body: nil)
-            host, path = deconstruct_uri(site)
-
-            authorization_strategy.call(site: host).patch(path, params:, headers:, body:)
-          rescue ::OAuth2::Error => e
-            raise handle_error(e, caller)
+            request(:patch, site, headers:, params:, body:)
           end
 
           # Make a HTTP DELETE request.
@@ -76,23 +60,27 @@ module ActiveJobject
           #
           # @see OAuth2::Client#request
           def delete(site:, headers: {}, params: {})
-            host, path = deconstruct_uri(site)
-
-            authorization_strategy.call(site: host).delete(path, params:, headers:)
-          rescue ::OAuth2::Error => e
-            raise handle_error(e, caller)
+            request(:delete, site, headers:, params:)
           end
 
           private
 
-          def handle_error(error, original_caller)
-            raise error if error.class != ::OAuth2::Error
+          def request(verb, site, **)
+            host, path = deconstruct_uri(site)
 
-            response_status = error.response&.status
-            http_error_class = error_class(response_status).new(response: error.response, status: response_status)
+            authorization_strategy.call(site: host).public_send(verb, path, **)
+          rescue ::OAuth2::Error => e
+            # caller(2) skips this method and the public verb method,
+            # so the backtrace starts at the code that called `get`/`post`/etc.
+            raise build_error(e, caller(2))
+          end
 
-            http_error_class.set_backtrace(original_caller)
-            raise http_error_class
+          def build_error(error, backtrace)
+            status = error.response&.status
+
+            error_class(status).new(response: error.response, status:).tap do |http_error|
+              http_error.set_backtrace(backtrace)
+            end
           end
 
           def deconstruct_uri(uri)

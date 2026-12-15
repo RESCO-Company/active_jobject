@@ -132,8 +132,11 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
             .to_return(status: 500, body: nil)
         end
 
-        it 'raises ActiveJobject::Request::ServerError' do
-          expect { dummy_klass.get }.to raise_error(ActiveJobject::Request::ServerError)
+        it 'raises ActiveJobject::Request::InternalServerError' do
+          expect { dummy_klass.get }.to(raise_error do |error|
+            expect(error).to be_an_instance_of(ActiveJobject::Request::InternalServerError)
+            expect(error.status).to eq(500)
+          end)
         end
       end
 
@@ -292,8 +295,11 @@ RSpec.describe ActiveJobject::Request::Engine::NetHttp do
             .to_return(status: 500, body: nil)
         end
 
-        it 'raises ActiveJobject::Request::ServerError' do
-          expect { dummy_klass.post(body:) }.to raise_error(ActiveJobject::Request::ServerError)
+        it 'raises ActiveJobject::Request::InternalServerError' do
+          expect { dummy_klass.post(body:) }.to(raise_error do |error|
+            expect(error).to be_an_instance_of(ActiveJobject::Request::InternalServerError)
+            expect(error.status).to eq(500)
+          end)
         end
       end
 
