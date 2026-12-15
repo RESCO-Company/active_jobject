@@ -3,7 +3,7 @@
 module ActiveJobject
   module Request
     class Error < ActiveJobject::Error
-      AVAILABLE_CLASSES = {}
+      AVAILABLE_CLASSES = {}.freeze
 
       class << self
         def for_status(code)
@@ -22,7 +22,7 @@ module ActiveJobject
 
         def status(code)
           existing = AVAILABLE_CLASSES[code]
-          raise ActiveJobject::Error.new("HTTP Status Code #{code} was already defined. Attempted on class #{self.name}") unless existing.nil?
+          raise ActiveJobject::Error, "HTTP Status Code #{code} was already defined. Attempted on class #{name}" unless existing.nil?
 
           AVAILABLE_CLASSES[code] = self
         end
@@ -48,7 +48,11 @@ module ActiveJobject
       def error_message_from_response
         return nil if @response.nil? || @response.body.nil?
 
-        JSON.parse(@response.body)['message']
+        begin
+          JSON.parse(@response.body)['message']
+        rescue JSON::ParserError => e
+          puts "Body response is not a valid JSON: #{e.message}"
+        end
       end
     end
 
